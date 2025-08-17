@@ -1,0 +1,48 @@
+initial begin
+A=0;
+B=1;
+end
+
+always@(posedge clk)
+A<=2;
+always@(posedge clk)
+B<=A;
+
+After first clk edge
+A= 2; B = 0;
+After second clk edge 
+A= 2; B = 2;
+
+non-blocking <= samples RHS at the edge and updates LHS at the end of the time step. So on the first edge, B sees old A=0; thereafter both are 2.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Blocking assig
+
+initial begin
+A=0;
+B=1;
+end
+
+always@(posedge clk)
+A=2;
+always@(posedge clk)
+B=A;
+
+After first clk edge
+A= 2; B = 0 or 2;
+After second clk edge 
+A= 2; B = 2;
+
+Because both always @(posedge clk) blocks wake up on the same clock edge and run in the active region with blocking assignments (=). In the active region, blocking writes take effect immediately, but the simulator gives no guaranteed order between separate always blocks. So two executions are possible on that edge:
+
+Order A-then-B
+
+Block-1 runs: A = 2; (A becomes 2 right now)
+
+Block-2 runs: B = A; (reads 2) → B = 2
+
+Order B-then-A
+
+Block-2 runs first: B = A; (reads old A=0) → B = 0
+
+Block-1 runs: A = 2; (A becomes 2)
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
